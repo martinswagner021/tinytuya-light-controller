@@ -1,0 +1,53 @@
+#!/home/martinswagner021/code/lights/.venv/bin/python3
+import tinytuya
+import sys
+import dotenv
+import os
+
+dotenv.load_dotenv()
+
+# Light controller
+# Supports on, off, status, and setting color temperature (warm, neutral, cold)
+# Other color settings can be added later, but it takes more complex arguments for handling color modes
+
+device_id = os.environ.get('ID')
+device_ip = os.environ.get('IP')
+device_local_key=os.environ.get('LOCAL_KEY')
+device_version=os.environ.get('VERSION','3.5')
+
+d = tinytuya.Device(
+    dev_id=device_id,
+    address=device_ip,
+    local_key=device_local_key,
+    version=device_version
+)
+
+if len(sys.argv) < 2:
+    print("Usage: light [on|off|status|color <name>]")
+    sys.exit(1)
+
+command = sys.argv[1].lower()
+
+if command == "on":
+    d.set_value(20, True)
+    print("Light turned ON")
+elif command == "off":
+    d.set_value(20, False)
+    print("Light turned OFF")
+elif command == "status":
+    print(d.status())
+elif command == "temperature":
+    if len(sys.argv) < 3:
+        print("Usage: light temperature <warm/neutral/cold>")
+        sys.exit(1)
+    temperature = sys.argv[2].lower()
+    if warm := temperature == "warm":
+        temperature = 0
+    elif neutral := temperature == "neutral":
+        temperature = 500
+    elif cold := temperature == "cold":
+        temperature = 1000
+    d.set_value(23, temperature)
+    print(f"Light temperature set to {temperature}")
+else:
+    print(f"Unknown command: {command}")
